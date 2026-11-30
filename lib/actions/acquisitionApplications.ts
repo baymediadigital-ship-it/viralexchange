@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { emailAcquisitionApplication } from "@/lib/email";
 import { looksLikeBot } from "@/lib/spam";
+import { cleanFirstTouch, cleanHeardFrom, type LeadSource } from "@/lib/analytics/leadSource";
 
 const BUDGET_LABEL_TO_CODE: Record<string, string> = {
   "$3,000 — $7,000": "3000_7000",
@@ -21,7 +22,7 @@ export type SubmitAcquisitionApplicationInput = {
   goals?: string;
   website?: string; // honeypot
   startedAt?: number;
-};
+} & LeadSource;
 
 export async function submitAcquisitionApplication(input: SubmitAcquisitionApplicationInput) {
   if (looksLikeBot(input)) return { success: true };
@@ -46,6 +47,8 @@ export async function submitAcquisitionApplication(input: SubmitAcquisitionAppli
     niche: input.niche.trim(),
     experience: input.experience.trim(),
     goals: input.goals?.trim() || null,
+    heard_from: cleanHeardFrom(input.heardFrom),
+    first_touch: cleanFirstTouch(input.firstTouch),
   });
 
   if (error) {

@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { GradientText } from "@/components/site/Decor";
-import { Field, GroupLabel, SelectField, Spinner, fieldClass, labelClass } from "@/components/site/form";
+import { Field, GroupLabel, HeardFromField, SelectField, Spinner, fieldClass, labelClass } from "@/components/site/form";
+import { firstTouch, track } from "@/lib/analytics/client";
 import { SignInGate } from "@/components/site/SignInGate";
 import { CONTACT_EMAIL } from "@/components/site/links";
 import { IconArrowRight, IconCheck, IconClock, IconLock } from "@/components/Icon";
@@ -143,7 +144,7 @@ export default function ValuationClient() {
   const [rev, setRev] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
-  const [list, setList] = useState({ price: "", niche: "finance", subNiche: "", mono: "AdSense monetized", name: "", contact: "" });
+  const [list, setList] = useState({ price: "", niche: "finance", subNiche: "", mono: "AdSense monetized", name: "", contact: "", heardFrom: "" });
 
   const result = ch && mono !== "none" && parseFloat(rev) > 0 ? valuate(ch, mono, dur, niche, parseFloat(rev)) : null;
 
@@ -200,6 +201,7 @@ export default function ValuationClient() {
     if (!ch) return;
     if (mono === "none") return go("dq");
     if (!(parseFloat(rev) > 0)) return setError("Enter your average monthly revenue in USD.");
+    track("valuation_run");
     go("email");
   }
 
@@ -218,6 +220,7 @@ export default function ValuationClient() {
       tier: result.tierLabel,
       niche,
       confidence: result.conf,
+      firstTouch: firstTouch(),
     });
     setBusy(false);
     if (res.error) return setError(res.error);
@@ -249,6 +252,8 @@ export default function ValuationClient() {
       askingPriceUsd: parseInt(list.price),
       sellerContactName: list.name.trim() || "Seller",
       sellerContactEmail: list.contact.trim(),
+      heardFrom: list.heardFrom || undefined,
+      firstTouch: firstTouch(),
     });
     setBusy(false);
     if (res.error) return setError(res.error);
@@ -260,7 +265,7 @@ export default function ValuationClient() {
     setCh(null);
     setRev("");
     setEmail("");
-    setList({ price: "", niche: "finance", subNiche: "", mono: "AdSense monetized", name: "", contact: "" });
+    setList({ price: "", niche: "finance", subNiche: "", mono: "AdSense monetized", name: "", contact: "", heardFrom: "" });
     go("channel");
   }
 
@@ -495,6 +500,7 @@ export default function ValuationClient() {
                 </SelectField>
                 <Field id="s4-name" label="Your name" autoComplete="name" placeholder="How should we address you?" value={list.name} onChange={(e) => setList({ ...list, name: e.target.value })} />
                 <Field id="s4-contact" label="Email or Telegram" placeholder="you@email.com or @handle" value={list.contact} onChange={(e) => setList({ ...list, contact: e.target.value })} />
+                <HeardFromField id="s4-heard" value={list.heardFrom} onChange={(e) => setList({ ...list, heardFrom: e.target.value })} className="sm:col-span-2" />
               </div>
               {error && <ErrorText>{error}</ErrorText>}
               <Button type="submit" variant="brand" size="pill" className="mt-7 w-full" disabled={busy}>

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { notifyNewListing, notifyPriceChange } from "@/lib/telegram";
 import { emailListingSubmitted } from "@/lib/email";
+import { cleanFirstTouch, cleanHeardFrom, type LeadSource } from "@/lib/analytics/leadSource";
 
 export type SubmitListingInput = {
   channelName: string;
@@ -21,7 +22,7 @@ export type SubmitListingInput = {
   sellerContactName?: string;
   sellerContactEmail?: string;
   sellerNotes?: string;
-};
+} & LeadSource;
 
 export async function submitListing(input: SubmitListingInput) {
   if (!input.channelName?.trim()) return { error: "Please fetch your channel first." };
@@ -54,6 +55,8 @@ export async function submitListing(input: SubmitListingInput) {
       seller_contact_name: input.sellerContactName?.trim() || null,
       seller_contact_email: input.sellerContactEmail?.trim() || user.email || null,
       seller_notes: input.sellerNotes?.trim().slice(0, 2000) || null,
+      heard_from: cleanHeardFrom(input.heardFrom),
+      first_touch: cleanFirstTouch(input.firstTouch),
     })
     .select("id,channel_name,channel_url,niche,subscribers,monthly_views,monthly_revenue_usd,asking_price_usd,monetization,seller_contact_name,seller_contact_email,seller_notes")
     .single();

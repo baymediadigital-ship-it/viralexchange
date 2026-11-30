@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { Label } from "@/components/ui/label";
 import { Field, SelectField, Spinner, fieldClass, labelClass } from "./form";
 import { submitListingInquiry } from "@/lib/actions/inquiries";
+import { firstTouch } from "@/lib/analytics/client";
 import { fmt, nicheShort, usd } from "@/lib/format";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { cn } from "@/lib/utils";
@@ -71,7 +72,7 @@ export function InterestDialog({ listing, triggerClassName }: { listing: Listing
               e.preventDefault();
               startTransition(async () => {
                 setError("");
-                const res = await submitListingInquiry({ listingId: listing.id, ...form, startedAt });
+                const res = await submitListingInquiry({ listingId: listing.id, ...form, startedAt, firstTouch: firstTouch() });
                 if (res.error) setError(res.error);
                 else setSent(true);
               });

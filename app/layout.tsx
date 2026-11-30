@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono, Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { Analytics } from "@/components/site/Analytics";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-sans",
@@ -56,7 +57,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       {/* Extensions like ColorZilla add attributes to <body> before React loads;
           ignore attribute mismatches on this one element only. */}
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Field, GroupLabel, Spinner, fieldClass, labelClass, selectClass } from "@/components/site/form";
+import { Field, GroupLabel, HeardFromField, Spinner, fieldClass, labelClass, selectClass } from "@/components/site/form";
+import { firstTouch } from "@/lib/analytics/client";
 import { SignInGate } from "@/components/site/SignInGate";
 import { IconArrowRight, IconCheck } from "@/components/Icon";
 import { fmt, initials } from "@/lib/format";
@@ -34,7 +35,7 @@ export default function SellForm() {
   const [channel, setChannel] = useState<Channel | null>(null);
   const [override, setOverride] = useState("");
   const [confirmedMonthly, setConfirmedMonthly] = useState<number | null>(null);
-  const [f, setF] = useState({ niche: "", subNiche: "", lang: "", mono: "", price: "", rev: "", name: "", contact: "", notes: "" });
+  const [f, setF] = useState({ niche: "", subNiche: "", lang: "", mono: "", price: "", rev: "", name: "", contact: "", notes: "", heardFrom: "" });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [done, setDone] = useState(false);
@@ -104,6 +105,8 @@ export default function SellForm() {
       sellerContactName: f.name.trim() || user?.user_metadata?.full_name || undefined,
       sellerContactEmail: f.contact.trim() || user?.email || undefined,
       sellerNotes: f.notes.trim() || undefined,
+      heardFrom: f.heardFrom || undefined,
+      firstTouch: firstTouch(),
     });
     setSubmitting(false);
     if (result.error) {
@@ -120,7 +123,7 @@ export default function SellForm() {
     setSubmitError("");
     setOverride("");
     setConfirmedMonthly(null);
-    setF({ niche: "", subNiche: "", lang: "", mono: "", price: "", rev: "", name: "", contact: "", notes: "" });
+    setF({ niche: "", subNiche: "", lang: "", mono: "", price: "", rev: "", name: "", contact: "", notes: "", heardFrom: "" });
     setDone(false);
   }
 
@@ -268,6 +271,7 @@ export default function SellForm() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="f-name" label="Name / Alias" placeholder={user.user_metadata?.full_name || "How should we address you?"} value={f.name} onChange={set("name")} />
             <Field id="f-contact" label="Telegram / Email" placeholder={user.email ? `${user.email} (or your @telegram)` : "@yourhandle or email"} value={f.contact} onChange={set("contact")} />
+            <HeardFromField id="f-heard" value={f.heardFrom} onChange={set("heardFrom")} className="sm:col-span-2" />
             <div className="sm:col-span-2">
               <Label htmlFor="f-notes" className={labelClass}>Anything else to know?</Label>
               <textarea

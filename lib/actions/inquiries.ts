@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { emailListingInquiry, isEmail } from "@/lib/email";
 import { looksLikeBot } from "@/lib/spam";
+import { cleanFirstTouch } from "@/lib/analytics/leadSource";
 
 export type ListingInquiryInput = {
   listingId: string;
@@ -12,6 +13,7 @@ export type ListingInquiryInput = {
   message?: string;
   website?: string; // honeypot
   startedAt?: number;
+  firstTouch?: string;
 };
 
 /** "Express interest" on a public listing: saved for admins, emailed to both sides. */
@@ -44,6 +46,7 @@ export async function submitListingInquiry(input: ListingInquiryInput) {
     email,
     budget,
     message,
+    first_touch: cleanFirstTouch(input.firstTouch),
   });
   if (error) {
     console.error("submitListingInquiry failed:", error);

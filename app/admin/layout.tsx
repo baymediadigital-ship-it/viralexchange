@@ -16,6 +16,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <PillNav>
         <Logo />
         <div className="flex items-center gap-1">
+          <Link href="/admin/metrics" className={linkClass}>Metrics</Link>
           <Link href="/listings" className={linkClass}>Live listings</Link>
           <Link href="/account" className={linkClass}>Account</Link>
           <ThemeToggle />

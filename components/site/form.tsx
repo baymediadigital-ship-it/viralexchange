@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { HEARD_FROM } from "@/lib/analytics/report";
 
 export const fieldClass =
   "h-10 rounded-lg border-vx-line-strong bg-vx-surface px-3 text-[14px] text-vx-ink transition-colors duration-150 placeholder:text-vx-faint hover:border-vx-faint focus-visible:border-vx-muted focus-visible:ring-3 focus-visible:ring-vx-ink/8 md:text-[14px]";
@@ -46,5 +47,19 @@ export function GroupLabel({ children }: { children: React.ReactNode }) {
       {children}
       <span className="h-px flex-1 bg-vx-line" />
     </div>
+  );
+}
+
+/** Optional "How did you hear about us?" select, stored as a lead source. */
+export function HeardFromField({ id, value, onChange, className }: { id: string; value: string; onChange: React.ChangeEventHandler<HTMLSelectElement>; className?: string }) {
+  return (
+    <SelectField id={id} label="How did you hear about us? (optional)" value={value} onChange={onChange} className={cn(!value && "[&_select]:text-vx-muted", className)}>
+      <option value="">Select one</option>
+      {HEARD_FROM.map((h) => (
+        <option key={h.value} value={h.value}>
+          {h.label}
+        </option>
+      ))}
+    </SelectField>
   );
 }

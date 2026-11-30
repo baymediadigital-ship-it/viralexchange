@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="November 27, 2026"
+      updated="November 30, 2026"
       intro={
         <p>
           ViralExchange is operated by Baymedia LLC, a Wyoming limited liability company (&ldquo;ViralExchange&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;).
@@ -43,6 +43,12 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong className="font-medium text-vx-ink">Correspondence:</strong> emails and messages you exchange with us.
+          </li>
+          <li>
+            <strong className="font-medium text-vx-ink">Usage statistics:</strong> which pages are visited, the site that linked you here, campaign
+            tags in the link, your device type and country, and how you heard about us if you tell us. We count visitors without cookies: your IP
+            address and browser are combined with a random value that changes every day and turned into an anonymous code, and only that code is
+            stored. Your IP address is never saved, and the code can&apos;t be traced back to you or linked across days.
           </li>
         </ul>
         <p>We do not use advertising trackers or sell your information.</p>
@@ -95,8 +101,9 @@ export default function PrivacyPage() {
 
       <LegalSection n={6} title="Cookies and storage">
         <p>
-          We use essential cookies to keep you signed in, and your browser&apos;s local storage to remember whether you chose light or dark mode. We do not
-          use advertising or cross-site tracking cookies.
+          We use essential cookies to keep you signed in, and your browser&apos;s local storage to remember whether you chose light or dark mode. Visit
+          statistics use no cookies or device storage (see &ldquo;Usage statistics&rdquo; above). We do not use advertising or cross-site tracking
+          cookies.
         </p>
       </LegalSection>
 

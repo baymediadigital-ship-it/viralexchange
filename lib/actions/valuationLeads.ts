@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { cleanFirstTouch } from "@/lib/analytics/leadSource";
 
 export type SubmitValuationLeadInput = {
   email: string;
@@ -12,6 +13,7 @@ export type SubmitValuationLeadInput = {
   tier: string;
   niche: string;
   confidence: string;
+  firstTouch?: string;
 };
 
 export async function submitValuationLead(input: SubmitValuationLeadInput) {
@@ -28,6 +30,7 @@ export async function submitValuationLead(input: SubmitValuationLeadInput) {
     tier: input.tier,
     niche: input.niche,
     confidence: input.confidence,
+    first_touch: cleanFirstTouch(input.firstTouch),
   });
 
   if (error) {

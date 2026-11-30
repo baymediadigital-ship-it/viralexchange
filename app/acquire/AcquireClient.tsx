@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { GradientText, IconTile, TelegramIcon } from "@/components/site/Decor";
-import { Field, SelectField, Spinner, fieldClass, labelClass } from "@/components/site/form";
+import { Field, HeardFromField, SelectField, Spinner, fieldClass, labelClass } from "@/components/site/form";
+import { firstTouch } from "@/lib/analytics/client";
 import { BUYERS_LOUNGE_OPEN, TELEGRAM_URL } from "@/components/site/links";
 import { IconArrowRight, IconCheck, IconLock, IconSearch, IconTrendingUp } from "@/components/Icon";
 import { createClient } from "@/lib/supabase/client";
@@ -58,7 +59,7 @@ function H2({ children }: { children: React.ReactNode }) {
 
 export default function AcquireClient() {
   const [stats, setStats] = useState<{ sold: number; vol: number } | null>(null);
-  const [f, setF] = useState({ fname: "", lname: "", email: "", contact: "", budget: "", niche: "", experience: "", goals: "", website: "" });
+  const [f, setF] = useState({ fname: "", lname: "", email: "", contact: "", budget: "", niche: "", experience: "", goals: "", website: "", heardFrom: "" });
   const [startedAt] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -97,6 +98,8 @@ export default function AcquireClient() {
       goals: f.goals,
       website: f.website,
       startedAt,
+      heardFrom: f.heardFrom || undefined,
+      firstTouch: firstTouch(),
     });
     setBusy(false);
     if (res.error) return setError(res.error);
@@ -401,6 +404,7 @@ export default function AcquireClient() {
                       <option key={x}>{x}</option>
                     ))}
                   </SelectField>
+                  <HeardFromField id="f-heard" value={f.heardFrom} onChange={set("heardFrom")} className="sm:col-span-2" />
                   <div className="sm:col-span-2">
                     <Label htmlFor="f-goals" className={labelClass}>What are you trying to build? (optional)</Label>
                     <textarea
