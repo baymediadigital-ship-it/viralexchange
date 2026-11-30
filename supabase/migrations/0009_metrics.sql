@@ -95,9 +95,9 @@ alter table acquisition_applications add column if not exists first_touch text c
 alter table listing_inquiries add column if not exists first_touch text check (char_length(first_touch) <= 80);
 
 -- When a listing first went live, for "how fast do listings get interest".
+-- Not back-filled: older listings predate the interest form, so their dates would skew
+-- the inquiry-speed numbers. Those numbers cover listings approved from 2026-11-30 on.
 alter table listings add column if not exists approved_at timestamptz;
-update listings set approved_at = created_at -- best available for listings approved before this column existed
-  where approved_at is null and status in ('available', 'pending_sale', 'sold');
 
 create or replace function stamp_listing_approval()
 returns trigger
