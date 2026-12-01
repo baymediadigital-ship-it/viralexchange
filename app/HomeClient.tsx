@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { fmt, tidyNiche, usd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import SellForm from "./SellForm";
+import { BuyerQuestions, PriceChecklist } from "@/components/site/SellerSections";
 import { FAQ } from "@/lib/faq";
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
@@ -609,10 +610,44 @@ export default function HomeClient({ data }: { data: HomeData }) {
         </ol>
       </Section>
 
-      {/* 04 CLOSED DEALS */}
-      <Section id="deals">
+      {/* 04 WHAT MOVES YOUR PRICE */}
+      <Section id="price">
         <SectionHeader
           index="04"
+          label="What moves your price"
+          title={
+            <>
+              Buyers pay for what
+              <br />
+              they can predict.
+            </>
+          }
+          sub="Every risk a buyer can't see past comes off the offer. Tick what's true for your channel to see where you stand."
+        />
+        <PriceChecklist />
+      </Section>
+
+      {/* 05 BUYER QUESTIONS */}
+      <Section>
+        <SectionHeader
+          index="05"
+          label="Before anyone makes an offer"
+          title={
+            <>
+              The six questions
+              <br />
+              every buyer asks.
+            </>
+          }
+          sub="Each one you can't answer cleanly costs you on price. Have the answers ready before you list."
+        />
+        <BuyerQuestions />
+      </Section>
+
+      {/* 06 CLOSED DEALS */}
+      <Section id="deals">
+        <SectionHeader
+          index="06"
           label="Track record"
           title={
             <>
@@ -641,11 +676,11 @@ export default function HomeClient({ data }: { data: HomeData }) {
         </div>
       </Section>
 
-      {/* 05 BUYERS */}
+      {/* 07 BUYERS */}
       <Section>
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16">
           <div className="vx-reveal">
-            <Eyebrow index="05" label="For buyers" />
+            <Eyebrow index="07" label="For buyers" />
             <h2 className="mt-4 text-[34px] leading-[1.08] font-normal tracking-[-0.035em] text-vx-ink sm:text-[46px]">Buyers see new channels first.</h2>
             <p className="mt-5 max-w-md text-[15px] leading-relaxed text-vx-body">
               {BUYERS_LOUNGE_OPEN
@@ -693,11 +728,11 @@ export default function HomeClient({ data }: { data: HomeData }) {
         </div>
       </Section>
 
-      {/* 06 FAQ */}
+      {/* 08 FAQ */}
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           <div className="vx-reveal">
-            <Eyebrow index="06" label="FAQ" />
+            <Eyebrow index="08" label="FAQ" />
             <h2 className="mt-4 text-[34px] leading-[1.08] font-normal tracking-[-0.035em] text-vx-ink sm:text-[46px]">Good questions.</h2>
             <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-vx-body">
               More in our{" "}
@@ -725,7 +760,7 @@ export default function HomeClient({ data }: { data: HomeData }) {
       <Section id="submit">
         <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <div className="lg:sticky lg:top-28">
-            <Eyebrow index="07" label="Sell your channel" />
+            <Eyebrow index="09" label="Sell your channel" />
             <h2 className="mt-4 text-[34px] leading-[1.08] font-normal tracking-[-0.035em] text-vx-ink sm:text-[46px]">
               Ready to sell?
               <br />
