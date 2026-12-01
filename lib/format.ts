@@ -18,23 +18,24 @@ export function initials(name: string): string {
   );
 }
 
-export type ParsedYouTubeRef = { type: "id" | "handle"; value: string };
+/** id: UC… channel id. handle: @name. user: legacy /user/ name. custom: /c/ name or bare text. */
+export type ParsedYouTubeRef = { type: "id" | "handle" | "user" | "custom"; value: string };
 
 export function parseYouTubeURL(raw: string): ParsedYouTubeRef {
   raw = raw.trim();
-  const patterns = [
-    /youtube\.com\/@([\w.-]+)/,
-    /youtube\.com\/c\/([\w.-]+)/,
-    /youtube\.com\/user\/([\w.-]+)/,
-    /youtube\.com\/channel\/(UC[\w-]+)/,
+  const patterns: [RegExp, ParsedYouTubeRef["type"]][] = [
+    [/youtube\.com\/@([\w.-]+)/, "handle"],
+    [/youtube\.com\/c\/([\w.-]+)/, "custom"],
+    [/youtube\.com\/user\/([\w.-]+)/, "user"],
+    [/youtube\.com\/channel\/(UC[\w-]+)/, "id"],
   ];
-  for (const r of patterns) {
+  for (const [r, type] of patterns) {
     const m = raw.match(r);
-    if (m) return { type: m[1].startsWith("UC") ? "id" : "handle", value: m[1] };
+    if (m) return { type, value: m[1] };
   }
   if (/^UC[\w-]{22}$/.test(raw)) return { type: "id", value: raw };
   if (raw.startsWith("@")) return { type: "handle", value: raw.slice(1) };
-  return { type: "handle", value: raw.replace(/^@/, "") };
+  return { type: "custom", value: raw };
 }
 
 /** Normalizes hand-typed niche names: "MOVIES" / "anime" -> "Movies" / "Anime"; mixed case is kept. */
