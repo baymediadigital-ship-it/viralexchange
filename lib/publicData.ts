@@ -20,9 +20,11 @@ export type PublicListingRow = {
   subscribers: number | null;
   monthly_views: number | null;
   asking_price_usd: number | null;
+  verified_monthly_revenue_usd: number | null; // checked by our team in YouTube Studio; null until then
+  revenue_verified_at: string | null;
 };
 
-const LISTING_FIELDS = "id,niche,subscribers,monthly_views,asking_price_usd";
+const LISTING_FIELDS = "id,niche,subscribers,monthly_views,asking_price_usd,verified_monthly_revenue_usd,revenue_verified_at";
 
 /** Every non-lost deal, newest first. */
 export async function getPipeline(): Promise<PublicDeal[] | null> {

@@ -20,6 +20,8 @@ export type AdminListing = {
   subscribers: number | null;
   monthly_views: number | null;
   monthly_revenue_usd: number | null;
+  verified_monthly_revenue_usd: number | null;
+  revenue_verified_at: string | null;
   engagement_rate: number | null;
   monetization: string | null;
   account_age_months: number | null;
@@ -109,6 +111,7 @@ function ListingCard({ listing: l }: { listing: AdminListing }) {
     niche: l.niche ?? "",
     sub_niche: l.sub_niche ?? "",
     asking_price_usd: l.asking_price_usd ? String(Number(l.asking_price_usd)) : "",
+    verified_monthly_revenue_usd: l.verified_monthly_revenue_usd != null ? String(Number(l.verified_monthly_revenue_usd)) : "",
     monetization: l.monetization ?? "",
     language: l.language ?? "",
     admin_notes: l.admin_notes ?? "",
@@ -130,7 +133,11 @@ function ListingCard({ listing: l }: { listing: AdminListing }) {
     run(() =>
       updateListing(
         l.id,
-        { ...form, asking_price_usd: form.asking_price_usd ? Number(form.asking_price_usd) : null },
+        {
+          ...form,
+          asking_price_usd: form.asking_price_usd ? Number(form.asking_price_usd) : null,
+          verified_monthly_revenue_usd: form.verified_monthly_revenue_usd ? Number(form.verified_monthly_revenue_usd) : null,
+        },
         approve,
       ),
     );
@@ -138,7 +145,8 @@ function ListingCard({ listing: l }: { listing: AdminListing }) {
   const stats: [string, string][] = [
     ["Subscribers", fmt(l.subscribers)],
     ["Monthly views", l.monthly_views ? fmt(l.monthly_views) : "—"],
-    ["Revenue / mo", l.monthly_revenue_usd ? usd(Number(l.monthly_revenue_usd)) : "—"],
+    ["Revenue / mo (seller)", l.monthly_revenue_usd ? usd(Number(l.monthly_revenue_usd)) : "—"],
+    ["Verified rev. / mo", l.verified_monthly_revenue_usd ? usd(Number(l.verified_monthly_revenue_usd)) : "Not yet"],
     ["Engagement", l.engagement_rate ? `${Number(l.engagement_rate)}%` : "—"],
     ["Channel age", l.account_age_months ? `${(l.account_age_months / 12).toFixed(1)} yrs` : "—"],
     ["Asking", l.asking_price_usd ? usd(Number(l.asking_price_usd)) : "—"],
@@ -166,7 +174,7 @@ function ListingCard({ listing: l }: { listing: AdminListing }) {
         </div>
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-vx-line bg-vx-line sm:grid-cols-3 lg:grid-cols-6">
+      <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-vx-line bg-vx-line sm:grid-cols-4 lg:grid-cols-7 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
         {stats.map(([k, v]) => (
           <div key={k} className="bg-vx-surface px-3.5 py-3">
             <dt className="text-[11px] text-vx-muted">{k}</dt>
@@ -206,6 +214,20 @@ function ListingCard({ listing: l }: { listing: AdminListing }) {
             value={form.asking_price_usd}
             onChange={(e) => setForm({ ...form, asking_price_usd: e.target.value })}
           />
+          <div>
+            <Field
+              id={`vrev-${l.id}`}
+              label="Verified revenue / mo (USD)"
+              type="number"
+              min={0}
+              value={form.verified_monthly_revenue_usd}
+              onChange={(e) => setForm({ ...form, verified_monthly_revenue_usd: e.target.value })}
+            />
+            <p className="mt-1.5 text-[12px] leading-relaxed text-vx-muted">
+              Shown publicly. Only fill in after checking the last 3 months in YouTube Studio; use the average. Leave empty if unchecked.
+              {l.revenue_verified_at && ` Last verified ${date(l.revenue_verified_at)}.`}
+            </p>
+          </div>
           <Field id={`mono-${l.id}`} label="Monetization" value={form.monetization} onChange={(e) => setForm({ ...form, monetization: e.target.value })} />
           <Field id={`lang-${l.id}`} label="Language" value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value })} />
           <div className="sm:col-span-2">

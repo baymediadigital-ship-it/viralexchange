@@ -28,7 +28,14 @@ type Deal = {
   close_date: string | null;
 };
 
-type Listing = { id: string; niche: string | null; subscribers: number | null; monthly_views: number | null; asking_price_usd: number | null };
+type Listing = {
+  id: string;
+  niche: string | null;
+  subscribers: number | null;
+  monthly_views: number | null;
+  asking_price_usd: number | null;
+  verified_monthly_revenue_usd?: number | null;
+};
 
 type PipelineDeal = { niche: string | null; asking_price_usd: number | null; stage: string };
 
@@ -713,7 +720,13 @@ export default function HomeClient({ data }: { data: HomeData }) {
                         New listing <StatusPill tone="neutral">Name private</StatusPill>
                       </div>
                       <div className="mt-1 truncate text-[12px] text-vx-muted">
-                        {[tidyNiche(l.niche), l.subscribers ? `${fmt(l.subscribers)} subscribers` : null].filter(Boolean).join(" · ")}
+                        {[
+                          tidyNiche(l.niche),
+                          l.subscribers ? `${fmt(l.subscribers)} subscribers` : null,
+                          l.verified_monthly_revenue_usd ? `${usd(Number(l.verified_monthly_revenue_usd))}/mo verified` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </div>
                     </div>
                     <div className="shrink-0 text-right">

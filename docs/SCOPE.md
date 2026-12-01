@@ -52,6 +52,7 @@ Targets: set after four weeks of baseline data (late December 2026), not before.
 
 Newest first. One line each: date, decision, why.
 
+- 2026-12-01: Verified monthly revenue on listings (admin-set after checking YouTube Studio, average of the last 3 months; seller-reported revenue stays private). Why: buyers price on income, and "just listed" posts on X need a revenue line. Metric: inquiries per live listing should rise.
 - 2026-12-01: Homepage sections "What moves your price" (checklist) and "The six questions every buyer asks", adapted from a competitor's seller page. Metric: valuations run per visitor should rise.
 - 2026-11-30: Cookieless first-party analytics, lead sources and a weekly metrics email. Why: we couldn't tell which channels bring sellers.
 - 2026-11-27: Home, `/listings` and `/deals` render on the server; added `/guides`. Why: search traffic.

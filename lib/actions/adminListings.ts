@@ -14,6 +14,8 @@ export type ListingEdits = {
   niche?: string;
   sub_niche?: string | null;
   asking_price_usd?: number | null;
+  /** Checked by an admin in YouTube Studio (average of the last 3 months). Shown publicly. */
+  verified_monthly_revenue_usd?: number | null;
   monetization?: string | null;
   language?: string | null;
   admin_notes?: string | null;
