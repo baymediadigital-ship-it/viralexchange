@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ValuationClient from "./ValuationClient";
+import { SHARE_IMAGE } from "@/lib/shareImage";
 
 export const metadata: Metadata = {
   title: { absolute: "YouTube Channel Valuation Calculator: What's Your Channel Worth? | ViralExchange" },
@@ -13,13 +14,13 @@ export const metadata: Metadata = {
     url: "https://viralexchange.io/valuation",
     title: "What's your channel worth?",
     description: "Free valuation in under 60 seconds.",
-    images: ["/logo.jpg"],
+    images: [SHARE_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "What's your channel worth?",
     description: "Free valuation in under 60 seconds.",
-    images: ["/logo.jpg"],
+    images: [SHARE_IMAGE],
   },
 };
 

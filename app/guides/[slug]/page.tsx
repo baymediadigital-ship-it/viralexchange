@@ -7,6 +7,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { GUIDES, guideBySlug } from "@/lib/guides";
 import { JsonLd, articleJsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { SHARE_IMAGE } from "@/lib/shareImage";
 
 export const dynamicParams = false;
 
@@ -29,9 +30,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: g.description,
       publishedTime: g.published,
       modifiedTime: g.updated,
-      images: ["/logo.jpg"],
+      images: [SHARE_IMAGE],
     },
-    twitter: { card: "summary", title: g.metaTitle, description: g.description, images: ["/logo.jpg"] },
+    twitter: { card: "summary_large_image", title: g.metaTitle, description: g.description, images: [SHARE_IMAGE] },
   };
 }
 

@@ -3,6 +3,7 @@ import HomeClient, { type HomeData } from "./HomeClient";
 import { FAQ } from "@/lib/faq";
 import { JsonLd, faqJsonLd } from "@/lib/seo";
 import { getPipeline, getPublicListings } from "@/lib/publicData";
+import { SHARE_IMAGE } from "@/lib/shareImage";
 
 // Rebuilt at most once a minute, so new deals and listings show up quickly
 // while the page is still served as fast, cached HTML.
@@ -17,8 +18,8 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/" },
   // Link previews stay short on purpose; the long title and description are for search.
-  openGraph: { type: "website", url: "https://viralexchange.io/", title: "Buy and sell YouTube channels", description: "Every deal through escrow.", images: ["/logo.jpg"] },
-  twitter: { card: "summary", title: "Buy and sell YouTube channels", description: "Every deal through escrow.", images: ["/logo.jpg"] },
+  openGraph: { type: "website", url: "https://viralexchange.io/", title: "Buy and sell YouTube channels", description: "Every deal through escrow.", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", title: "Buy and sell YouTube channels", description: "Every deal through escrow.", images: [SHARE_IMAGE] },
 };
 
 export default async function Home() {

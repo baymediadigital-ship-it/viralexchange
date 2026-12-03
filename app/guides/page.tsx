@@ -5,6 +5,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { GUIDES, type Guide } from "@/lib/guides";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { SHARE_IMAGE } from "@/lib/shareImage";
 
 const DESC =
   "Plain-English guides to buying and selling YouTube channels: valuation, RPM, due diligence, escrow and what to do after you buy. From a brokerage that has done the deals.";
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
   title: { absolute: "Guides to Buying & Selling YouTube Channels | ViralExchange" },
   description: DESC,
   alternates: { canonical: "/guides" },
-  openGraph: { type: "website", url: "https://viralexchange.io/guides", title: "Guides to Buying & Selling YouTube Channels", description: DESC, images: ["/logo.jpg"] },
-  twitter: { card: "summary", title: "Guides to Buying & Selling YouTube Channels", description: DESC, images: ["/logo.jpg"] },
+  openGraph: { type: "website", url: "https://viralexchange.io/guides", title: "Guides to Buying & Selling YouTube Channels", description: DESC, images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", title: "Guides to Buying & Selling YouTube Channels", description: DESC, images: [SHARE_IMAGE] },
 };
 
 function GuideCard({ g }: { g: Guide }) {

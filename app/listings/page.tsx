@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ListingsClient from "./ListingsClient";
 import { getPublicListings } from "@/lib/publicData";
+import { SHARE_IMAGE } from "@/lib/shareImage";
 
 // Rendered on the server so search engines see the listings; refreshed every minute
 // and immediately when an admin approves or changes a listing.
@@ -17,13 +18,13 @@ export const metadata: Metadata = {
     url: "https://viralexchange.io/listings",
     title: "YouTube channels for sale",
     description: "Every one checked first.",
-    images: ["/logo.jpg"],
+    images: [SHARE_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "YouTube channels for sale",
     description: "Every one checked first.",
-    images: ["/logo.jpg"],
+    images: [SHARE_IMAGE],
   },
 };
 
