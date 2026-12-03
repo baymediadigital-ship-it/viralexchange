@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { InterestDialog } from "./InterestDialog";
 import { fieldClass } from "./form";
 import { FadeScroller } from "./FadeScroller";
-import { Cell, Empty, RowSkeleton, headRow, tableShell } from "./DataTable";
+import { Empty, tableShell } from "./DataTable";
 import { IconLock, IconSearch } from "@/components/Icon";
 import { fmt, nicheLabel, nicheShort, usd } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -24,9 +24,7 @@ export type PublicListing = {
 
 export const PUBLIC_LISTING_FIELDS = "id,niche,subscribers,monthly_views,asking_price_usd,verified_monthly_revenue_usd,revenue_verified_at";
 
-const LISTING_COLS = "md:grid-cols-[2.1fr_0.9fr_0.9fr_1fr_1fr_0.9fr_auto]";
-
-/** Niche filter, search and table of approved listings. */
+/** Niche filter, search and cards of approved listings. */
 export function ListingsBrowser({ listings, failed }: { listings: PublicListing[] | null; failed: boolean }) {
   const [niche, setNiche] = useState("all");
   const [query, setQuery] = useState("");
@@ -89,72 +87,88 @@ export function ListingsBrowser({ listings, failed }: { listings: PublicListing[
       </div>
     </div>
 
-    <div className={cn("vx-reveal mt-5", tableShell)}>
-      <div className={cn(headRow, LISTING_COLS, "gap-4")}>
-        <div>Channel</div>
-        <div>Subscribers</div>
-        <div>Monthly views</div>
-        <div>Revenue / mo</div>
-        <div>Asking price</div>
-        <div>Status</div>
-        <div className="w-[152px]" />
+    {listings === null ? (
+      <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <li key={i} className="h-[268px] animate-pulse rounded-2xl bg-vx-surface ring-1 ring-vx-line" />
+        ))}
+      </ul>
+    ) : failed || visible.length === 0 ? (
+      <div className={cn("vx-reveal mt-5", tableShell)}>
+        <Empty>
+          {failed
+            ? "We couldn't load listings. Refresh the page to try again."
+            : listings.length === 0
+              ? "No channels are listed right now. New ones appear here as soon as they're verified."
+              : "No listings match that filter."}
+        </Empty>
       </div>
-      {listings === null ? (
-        <div className="divide-y divide-vx-line">
-          <RowSkeleton />
-          <RowSkeleton />
-          <RowSkeleton />
-        </div>
-      ) : failed ? (
-        <Empty>We couldn&apos;t load listings. Refresh the page to try again.</Empty>
-      ) : visible.length === 0 ? (
-        <Empty>{listings.length === 0 ? "No channels are listed right now. New ones appear here as soon as they're verified." : "No listings match that filter."}</Empty>
-      ) : (
-        <ul className="divide-y divide-vx-line">
-          {visible.map((r) => (
-            <li key={r.id} className={cn("grid grid-cols-2 items-center gap-x-4 gap-y-4 px-5 py-5 transition-colors hover:bg-vx-subtle/60 md:gap-4 md:px-6 md:py-4", LISTING_COLS)}>
-              <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-vx-accent-soft text-vx-accent">
-                  <IconLock size={16} />
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-[15px] font-medium text-vx-ink">Verified {nicheShort(r.niche)} channel</div>
-                  <div className="truncate text-[13px] text-vx-muted">{nicheLabel(r.niche)}</div>
-                </div>
-              </div>
-              <Cell label="Subscribers">{fmt(r.subscribers)}</Cell>
-              <Cell label="Monthly views">{fmt(r.monthly_views)}</Cell>
-              <Cell label="Revenue / mo">
-                {r.verified_monthly_revenue_usd ? (
-                  <>
-                    {usd(r.verified_monthly_revenue_usd)}
-                    <span className="block text-[11px] font-normal text-vx-green">Verified{r.revenue_verified_at ? ` ${monthYear(r.revenue_verified_at)}` : ""}</span>
-                  </>
-                ) : (
-                  <span className="font-normal text-vx-muted">On request</span>
-                )}
-              </Cell>
-              <Cell label="Asking price">{usd(r.asking_price_usd)}</Cell>
-              <div className="col-span-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-vx-green-bg px-2.5 py-1 text-[12px] font-medium text-vx-green">
-                  <span className="size-1.5 rounded-full bg-vx-green" />
-                  Available
-                </span>
-              </div>
-              <div className="col-span-1 flex justify-end">
-                <InterestDialog listing={r} triggerClassName="h-9 w-[152px] justify-center border-transparent px-4 text-[13px] ring-1 ring-vx-line" />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    ) : (
+      <ListingCards rows={visible} />
+    )}
     {listings?.some((r) => r.verified_monthly_revenue_usd) && (
       <p className="mt-3 text-[12px] leading-relaxed text-vx-muted">
         Revenue is the monthly average over the last 3 months, checked by our team in the channel&apos;s YouTube Studio. &ldquo;On request&rdquo; means it hasn&apos;t been published yet.
       </p>
     )}
     </>
+  );
+}
+
+/** Card layout: one card per listing, price first, then the three numbers buyers compare. */
+function ListingCards({ rows }: { rows: PublicListing[] }) {
+  return (
+    <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {rows.map((r) => (
+        <li
+          key={r.id}
+          className="group flex flex-col rounded-2xl bg-vx-surface p-5 ring-1 ring-vx-line transition-[box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-12px_rgba(var(--vx-shadow-rgb),0.25)] motion-reduce:hover:translate-y-0"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-vx-accent-soft text-vx-accent">
+                <IconLock size={16} />
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-[15px] font-medium text-vx-ink">Verified {nicheShort(r.niche)} channel</div>
+                <div className="truncate text-[13px] text-vx-muted">{nicheLabel(r.niche)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 flex items-end justify-between gap-3">
+            <div>
+              <div className="font-mono text-[11px] text-vx-muted">Asking price</div>
+              <div className="mt-1 text-[30px] leading-none font-normal tracking-[-0.03em] text-vx-ink tabular-nums">{usd(r.asking_price_usd)}</div>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-vx-green-bg px-2.5 py-1 text-[12px] font-medium text-vx-green">
+              <span className="size-1.5 rounded-full bg-vx-green" />
+              Available
+            </span>
+          </div>
+
+          <dl className="mt-5 grid grid-cols-3 divide-x divide-vx-line rounded-xl bg-vx-canvas py-3 ring-1 ring-vx-line">
+            {[
+              ["Subscribers", fmt(r.subscribers)],
+              ["Views / mo", fmt(r.monthly_views)],
+              ["Revenue", r.verified_monthly_revenue_usd ? usd(r.verified_monthly_revenue_usd) : "On request"],
+            ].map(([label, value]) => (
+              <div key={label} className="min-w-0 px-3">
+                <dt className="truncate font-mono text-[10.5px] text-vx-muted">{label}</dt>
+                <dd className={cn("mt-1 truncate text-[14px] tabular-nums", value === "On request" ? "text-vx-muted" : "font-medium text-vx-ink")}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {r.verified_monthly_revenue_usd ? (
+            <div className="mt-2 text-[11px] text-vx-green">Revenue verified{r.revenue_verified_at ? ` ${monthYear(r.revenue_verified_at)}` : ""}</div>
+          ) : null}
+
+          <div className="mt-auto pt-5">
+            <InterestDialog listing={r} triggerClassName="h-10 w-full justify-center border-transparent text-[13px] ring-1 ring-vx-line" />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
