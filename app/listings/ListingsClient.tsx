@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { ListingsBrowser, type PublicListing } from "@/components/site/ListingsBrowser";
+import { ListingAlerts } from "@/components/site/ListingAlerts";
 import { BUYERS_LOUNGE_OPEN, TELEGRAM_URL } from "@/components/site/links";
 
 export default function ListingsClient({ listings, failed }: { listings: PublicListing[]; failed: boolean }) {
@@ -38,7 +39,9 @@ export default function ListingsClient({ listings, failed }: { listings: PublicL
         <div className="mx-auto max-w-6xl">
           <ListingsBrowser listings={listings} failed={failed} />
 
-          <div className="mt-12 grid gap-4 md:grid-cols-2">
+          <ListingAlerts className="mt-12" />
+
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
             {BUYERS_LOUNGE_OPEN ? (
               <div className="rounded-xl border border-vx-line bg-vx-surface p-6">
                 <div className="text-[17px] tracking-[-0.02em] text-vx-ink">Want new listings first?</div>

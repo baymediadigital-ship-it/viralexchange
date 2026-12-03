@@ -393,7 +393,7 @@ export default function ValuationClient() {
                 </div>
               </div>
               <h2 className="mt-7 text-[24px] font-normal tracking-[-0.025em] text-vx-ink">Your valuation is ready</h2>
-              <p className="mx-auto mt-2 max-w-sm text-[15px] text-vx-body">Add your email to see the full breakdown. We&apos;ll send you a copy too.</p>
+              <p className="mx-auto mt-2 max-w-sm text-[15px] text-vx-body">Add your email to see the full breakdown. We&apos;ll email you a copy, then two short notes on selling.</p>
               <div className="mx-auto mt-6 flex max-w-md flex-col gap-2 sm:flex-row">
                 <Input
                   type="email"

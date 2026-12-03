@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="November 30, 2026"
+      updated="December 3, 2026"
       intro={
         <p>
           ViralExchange is operated by Baymedia LLC, a Wyoming limited liability company (&ldquo;ViralExchange&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;).
@@ -38,6 +38,10 @@ export default function PrivacyPage() {
             answers you give.
           </li>
           <li>
+            <strong className="font-medium text-vx-ink">Listing alerts:</strong> your email and the niches you pick, if you sign up to hear about new
+            listings.
+          </li>
+          <li>
             <strong className="font-medium text-vx-ink">Buyer applications and enquiries:</strong> your name, email, other contact details, budget,
             preferred niches, experience and any message you send.
           </li>
@@ -58,6 +62,10 @@ export default function PrivacyPage() {
         <ul>
           <li>To run the marketplace: reviewing and listing channels, matching buyers and sellers, and supporting deals through to close.</li>
           <li>To contact you about your listing, application, valuation or enquiry, and to send account emails such as sign-up confirmations and password resets.</li>
+          <li>
+            If you run a valuation, to email you a copy and two short follow-ups about selling. If you sign up for listing alerts and confirm, to
+            email you about new listings. Every one of these emails has an unsubscribe link.
+          </li>
           <li>To verify buyers and sellers, prevent fraud and keep the platform secure.</li>
           <li>To meet legal, accounting and tax obligations.</li>
         </ul>

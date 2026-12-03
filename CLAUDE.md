@@ -31,8 +31,10 @@ There are no automated tests yet. If a build fails with next/font "Can't resolve
 
 - `app/` routes. Public: `/` (HomeClient + SellForm), `/listings`, `/deals` (pipeline and
   closed sales), `/valuation`, `/acquire` (buyer applications), `/guides`, `/privacy`,
-  `/terms`. Members: `/account`, `/account/settings`. Admin: `/admin`, `/admin/metrics`.
-  API: `/api/youtube/channel-stats`, `/api/telegram` (webhook), `/api/t` (analytics).
+  `/terms`, `/email` (confirm alerts / unsubscribe, from email links). Members: `/account`,
+  `/account/settings`. Admin: `/admin`, `/admin/metrics`.
+  API: `/api/youtube/channel-stats`, `/api/telegram` (webhook), `/api/t` (analytics),
+  `/api/unsubscribe` (one-click unsubscribe from the List-Unsubscribe header).
 - `lib/actions/` server actions, one file per form or area.
 - `lib/publicData.ts` server reads for public pages (cookie-free client,
   `lib/supabase/public.ts`, so pages can be cached with `revalidate = 60`).
@@ -43,8 +45,12 @@ There are no automated tests yet. If a build fails with next/font "Can't resolve
 - `lib/guides.ts` guide content; `lib/faq.ts`; `lib/seo.tsx` JSON-LD helpers.
 - `components/site/` site components; `components/site/links.ts` has feature flags
   (`BUYERS_LOUNGE_OPEN = false`: the Telegram Buyers Lounge is paused, never link it).
-- `netlify/functions/weekly-metrics.mts` scheduled Monday email (imports only
-  `lib/analytics/report.ts`; no `@/` aliases there).
+- Email: `lib/email.ts` (transactional sends), `lib/emailLayout.ts` (the one layout, import-free),
+  `lib/emailSequences.ts` (valuation follow-ups and listing-alert copy, niche groups; imports only
+  `./emailLayout` and `./format`), `lib/emailPrefs.ts` (token lookup, confirm, unsubscribe; server only).
+- `netlify/functions/weekly-metrics.mts` scheduled Monday email, and `email-jobs.mts` hourly
+  (due valuation follow-ups, alerts for newly approved listings). Both import lib files by relative
+  path only; no `@/` aliases there.
 - `supabase/migrations/` numbered SQL, applied by hand in the Supabase SQL editor, in order.
 
 ## Data and security model
@@ -52,7 +58,7 @@ There are no automated tests yet. If a build fails with next/font "Can't resolve
 - Tables: `profiles` (role: buyer/seller/admin), `listings` (status: draft → available →
   pending_sale → sold, or withdrawn/rejected), `deals` (stage: inquiry → negotiating →
   due_diligence → closed, or lost), `listing_inquiries`, `valuation_leads`,
-  `acquisition_applications`, `analytics_events`.
+  `acquisition_applications`, `analytics_events`, `listing_alerts`, `email_optouts`.
 - RLS is on everywhere. Admin access is `is_admin()`. `is_trusted_backend()` is true for the
   service role and direct dashboard sessions.
 - The public never reads `listings` or `deals` directly. It reads two views:
@@ -66,6 +72,11 @@ There are no automated tests yet. If a build fails with next/font "Can't resolve
   `listings.approved_at` is stamped when a listing first goes live.
 - Analytics stores no IP and sets no cookies: visitors are a daily-salted hash
   (`track_event()`, salts deleted daily). Keep it that way; the privacy policy says so.
+- Marketing email (valuation follow-ups, listing alerts) is server-only: `listing_alerts` and
+  `email_optouts` have no public policies; a trigger stops public inserts into `valuation_leads`
+  from starting a sequence or picking a token. Alerts are double opt-in. Every marketing email has
+  an unsubscribe link and List-Unsubscribe headers; one opt-out stops both. `listings.alerted_at`
+  makes each listing announce once (rows live before 0011 were marked as announced).
 - Seller sign-up is required to list. Admin listing decisions email the seller and
   revalidate `/`, `/listings` and `/deals`.
 

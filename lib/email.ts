@@ -3,16 +3,15 @@
 // never fail the submission that triggered it.
 
 import { fmt, nicheShort, usd } from "@/lib/format";
+import { SITE_URL, isEmail, render, unsubscribeHeaders } from "@/lib/emailLayout";
+import { alertConfirm, valuationReport, type Email, type ValuationLead } from "@/lib/emailSequences";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://viralexchange.io";
+export { isEmail };
+
 const FROM = process.env.EMAIL_FROM || "ViralExchange <deals@viralexchange.io>";
 const ADMIN = process.env.ADMIN_EMAIL || "deals@viralexchange.io";
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-export const isEmail = (s: string | null | undefined): s is string => Boolean(s && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim()));
-
-type Mail = { to: string | string[]; subject: string; text: string; html: string; replyTo?: string };
+type Mail = { to: string | string[]; subject: string; text: string; html: string; replyTo?: string; headers?: Record<string, string> };
 
 async function send(mail: Mail) {
   const key = process.env.RESEND_API_KEY;
@@ -28,6 +27,7 @@ async function send(mail: Mail) {
         text: mail.text,
         html: mail.html,
         ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
+        ...(mail.headers ? { headers: mail.headers } : {}),
       }),
     });
     if (!res.ok) console.error("email send failed:", res.status, await res.text().catch(() => ""));
@@ -35,51 +35,6 @@ async function send(mail: Mail) {
     console.error("email send failed:", e);
   }
 }
-
-// Dark mode for mail apps that honour prefers-color-scheme (Apple Mail, Outlook
-// for Mac, Hey). Inline styles stay the light default everywhere else; Gmail's
-// apps ignore this and auto-invert instead. Colors match the site's dark theme.
-const DARK_STYLES = `<style>
-:root{color-scheme:light dark;supported-color-schemes:light dark}
-@media (prefers-color-scheme: dark){
-.vx-bg{background:#101113!important}
-.vx-card{background:#16181b!important;border-color:#26292e!important}
-.vx-h,.vx-wm,.vx-v{color:#eceef0!important}
-.vx-p{color:#a9adb5!important}
-.vx-k,.vx-foot,.vx-foot a{color:#8a9099!important}
-.vx-rows,.vx-rows td{border-color:#26292e!important}
-.vx-btn{background:#eceef0!important;color:#101113!important}
-}
-</style>`;
-
-/** One plain, on-brand layout: heading, paragraphs, optional detail rows and a button. */
-function layout(opts: { heading: string; paragraphs: string[]; rows?: [string, string][]; cta?: { label: string; href: string } }) {
-  const rows = opts.rows?.length
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="vx-rows" style="margin:20px 0;border:1px solid #e3e5e8;border-radius:10px;border-collapse:separate">${opts.rows
-        .map(
-          ([k, v], i) =>
-            `<tr><td class="vx-k" style="padding:10px 14px;font-size:13px;color:#6b717a;${i ? "border-top:1px solid #e3e5e8;" : ""}">${esc(k)}</td><td class="vx-v" style="padding:10px 14px;font-size:14px;color:#1b1d21;text-align:right;${i ? "border-top:1px solid #e3e5e8;" : ""}">${esc(v)}</td></tr>`,
-        )
-        .join("")}</table>`
-    : "";
-  const cta = opts.cta
-    ? `<p style="margin:24px 0 0"><a class="vx-btn" href="${esc(opts.cta.href)}" style="display:inline-block;background:#1b1d21;color:#ffffff;text-decoration:none;font-size:14px;padding:11px 18px;border-radius:7px">${esc(opts.cta.label)}</a></p>`
-    : "";
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">${DARK_STYLES}</head><body class="vx-bg" style="margin:0;background:#f7f7f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
-<tr><td style="padding:0 4px 16px"><img src="${SITE_URL}/logo.jpg" width="28" height="28" alt="" style="border-radius:7px;vertical-align:middle"> <span class="vx-wm" style="font-size:15px;color:#1b1d21;vertical-align:middle;margin-left:6px">ViralExchange</span></td></tr>
-<tr><td class="vx-card" style="background:#ffffff;border:1px solid #e3e5e8;border-radius:12px;padding:28px">
-<h1 class="vx-h" style="margin:0 0 12px;font-size:21px;font-weight:500;letter-spacing:-0.02em;color:#1b1d21">${esc(opts.heading)}</h1>
-${opts.paragraphs.map((p) => `<p class="vx-p" style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#4a4f57">${esc(p)}</p>`).join("")}
-${rows}${cta}
-</td></tr>
-<tr><td class="vx-foot" style="padding:16px 4px;font-size:12px;line-height:1.5;color:#a3a8af">ViralExchange · Every deal closes through escrow · <a href="${SITE_URL}" style="color:#a3a8af">viralexchange.io</a><br>We will never ask you to send money or login details by email.</td></tr>
-</table></td></tr></table></body></html>`;
-}
-
-const plain = (heading: string, paragraphs: string[], rows: [string, string][] = [], link?: string) =>
-  [heading, "", ...paragraphs, ...(rows.length ? ["", ...rows.map(([k, v]) => `${k}: ${v}`)] : []), ...(link ? ["", link] : []), "", "ViralExchange · viralexchange.io"].join("\n");
 
 type ListingMail = {
   channel_name: string;
@@ -110,8 +65,7 @@ export async function emailListingSubmitted(l: ListingMail, sellerEmail: string 
       to: sellerEmail,
       replyTo: ADMIN,
       subject: `We've received ${l.channel_name}`,
-      html: layout({ heading, paragraphs, rows, cta: { label: "View my listing", href: `${SITE_URL}/account` } }),
-      text: plain(heading, paragraphs, rows, `${SITE_URL}/account`),
+      ...render({ heading, paragraphs, rows, cta: { label: "View my listing", href: `${SITE_URL}/account` } }),
     });
   }
   const adminRows: [string, string][] = [
@@ -127,8 +81,7 @@ export async function emailListingSubmitted(l: ListingMail, sellerEmail: string 
     to: ADMIN,
     ...(isEmail(sellerEmail) ? { replyTo: sellerEmail } : {}),
     subject: `New listing to review: ${l.channel_name}`,
-    html: layout({ heading: "New listing to review", paragraphs: [], rows: adminRows, cta: { label: "Review in admin", href: `${SITE_URL}/admin` } }),
-    text: plain("New listing to review", [], adminRows, `${SITE_URL}/admin`),
+    ...render({ heading: "New listing to review", paragraphs: [], rows: adminRows, cta: { label: "Review in admin", href: `${SITE_URL}/admin` } }),
   });
 }
 
@@ -150,8 +103,7 @@ export async function emailListingDecision(l: ListingMail, sellerEmail: string |
     to: sellerEmail,
     replyTo: ADMIN,
     subject: approved ? `Your listing is live: ${l.channel_name}` : `Your ViralExchange listing: ${l.channel_name}`,
-    html: layout({ heading, paragraphs, cta: { label: approved ? "View my listing" : "Go to my account", href: `${SITE_URL}/account` } }),
-    text: plain(heading, paragraphs, [], `${SITE_URL}/account`),
+    ...render({ heading, paragraphs, cta: { label: approved ? "View my listing" : "Go to my account", href: `${SITE_URL}/account` } }),
   });
 }
 
@@ -180,8 +132,7 @@ export async function emailAcquisitionApplication(a: {
       to: a.email,
       replyTo: ADMIN,
       subject: "We've received your application",
-      html: layout({ heading, paragraphs, rows }),
-      text: plain(heading, paragraphs, rows),
+      ...render({ heading, paragraphs, rows }),
     });
   }
   const adminRows: [string, string][] = [
@@ -195,8 +146,7 @@ export async function emailAcquisitionApplication(a: {
     to: ADMIN,
     ...(isEmail(a.email) ? { replyTo: a.email } : {}),
     subject: `New acquisition application: ${a.name} (${a.budgetLabel})`,
-    html: layout({ heading: "New acquisition application", paragraphs: [], rows: adminRows }),
-    text: plain("New acquisition application", [], adminRows),
+    ...render({ heading: "New acquisition application", paragraphs: [], rows: adminRows }),
   });
 }
 
@@ -223,8 +173,7 @@ export async function emailListingInquiry(i: {
     to: i.email,
     replyTo: ADMIN,
     subject: `Your interest in the ${label}`,
-    html: layout({ heading, paragraphs, rows }),
-    text: plain(heading, paragraphs, rows),
+    ...render({ heading, paragraphs, rows }),
   });
   const adminRows: [string, string][] = [
     ...rows,
@@ -239,7 +188,24 @@ export async function emailListingInquiry(i: {
     to: ADMIN,
     replyTo: i.email,
     subject: `New buyer interest: ${label} (${i.name})`,
-    html: layout({ heading: "New buyer interest", paragraphs: [], rows: adminRows, cta: { label: "Open admin", href: `${SITE_URL}/admin` } }),
-    text: plain("New buyer interest", [], adminRows, `${SITE_URL}/admin`),
+    ...render({ heading: "New buyer interest", paragraphs: [], rows: adminRows, cta: { label: "Open admin", href: `${SITE_URL}/admin` } }),
   });
+}
+
+/** Marketing email with an unsubscribe header and link. Replies go to the deals inbox. */
+async function sendMarketing(to: string, token: string, e: Email) {
+  await send({ to, replyTo: ADMIN, subject: e.subject, ...render(e.content), headers: unsubscribeHeaders(token) });
+}
+
+/** The copy of their valuation we promise on the valuation page. */
+export async function emailValuationReport(to: string, lead: ValuationLead) {
+  if (!isEmail(to)) return;
+  await sendMarketing(to, lead.email_token, valuationReport(lead));
+}
+
+/** Double opt-in for new-listing alerts. */
+export async function emailAlertConfirm(to: string, token: string, niches: string[]) {
+  if (!isEmail(to)) return;
+  const e = alertConfirm(token, niches);
+  await send({ to, replyTo: ADMIN, subject: e.subject, ...render(e.content) });
 }
