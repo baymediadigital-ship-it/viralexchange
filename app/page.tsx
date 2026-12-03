@@ -16,8 +16,9 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", url: "https://viralexchange.io/", title, description, images: ["/logo.jpg"] },
-  twitter: { card: "summary", title, description, images: ["/logo.jpg"] },
+  // Link previews stay short on purpose; the long title and description are for search.
+  openGraph: { type: "website", url: "https://viralexchange.io/", title: "Buy and sell YouTube channels", description: "Every deal through escrow.", images: ["/logo.jpg"] },
+  twitter: { card: "summary", title: "Buy and sell YouTube channels", description: "Every deal through escrow.", images: ["/logo.jpg"] },
 };
 
 export default async function Home() {

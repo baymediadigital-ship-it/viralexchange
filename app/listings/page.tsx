@@ -11,19 +11,18 @@ export const metadata: Metadata = {
   description:
     "Browse verified, monetized YouTube channels for sale. Filter by niche, subscribers and asking price. Stats come from YouTube and every deal closes through escrow.",
   alternates: { canonical: "/listings" },
+  // Link previews stay short on purpose; the long title and description are for search.
   openGraph: {
     type: "website",
     url: "https://viralexchange.io/listings",
-    title: "YouTube Channels for Sale | ViralExchange",
-    description:
-      "Browse verified, monetized YouTube channels for sale. Filter by niche, subscribers and asking price. Stats come from YouTube and every deal closes through escrow.",
+    title: "YouTube channels for sale",
+    description: "Every one checked first.",
     images: ["/logo.jpg"],
   },
   twitter: {
     card: "summary",
-    title: "YouTube Channels for Sale | ViralExchange",
-    description:
-      "Browse verified, monetized YouTube channels for sale. Filter by niche, subscribers and asking price. Stats come from YouTube and every deal closes through escrow.",
+    title: "YouTube channels for sale",
+    description: "Every one checked first.",
     images: ["/logo.jpg"],
   },
 };
