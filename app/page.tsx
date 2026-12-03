@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import HomeClient, { type HomeData } from "./HomeClient";
 import { FAQ } from "@/lib/faq";
 import { JsonLd, faqJsonLd } from "@/lib/seo";
-import { getPipeline, getPublicListings } from "@/lib/publicData";
+import { getDealTotals, getPipeline, getPublicListings } from "@/lib/publicData";
 import { SHARE_IMAGE } from "@/lib/shareImage";
 
 // Rebuilt at most once a minute, so new deals and listings show up quickly
@@ -23,11 +23,12 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [pipeline, listings] = await Promise.all([getPipeline(), getPublicListings(3)]);
+  const [pipeline, listings, totals] = await Promise.all([getPipeline(), getPublicListings(3), getDealTotals()]);
   const data: HomeData = {
     pipeline: pipeline as HomeData["pipeline"],
     listings: listings?.rows ?? [],
     listedCount: listings?.count ?? 0,
+    totals,
   };
   return (
     <>

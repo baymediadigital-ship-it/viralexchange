@@ -12,7 +12,7 @@ import { TelegramIcon } from "@/components/site/Decor";
 import { BUYERS_LOUNGE_OPEN, TELEGRAM_URL } from "@/components/site/links";
 import { fieldClass } from "@/components/site/form";
 import { Input } from "@/components/ui/input";
-import { fmt, tidyNiche, usd } from "@/lib/format";
+import { fmt, tidyNiche, usd, usdFloor } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import SellForm from "./SellForm";
 import { BuyerQuestions, PriceChecklist } from "@/components/site/SellerSections";
@@ -46,7 +46,10 @@ const STAGES = [
   { key: "closed", label: "Closed" },
 ];
 
-type Stats = { sold: number; vol: number; listed: number };
+type Stats = { sold: number; vol: number; listed: number }; // vol is rounded down to $10k (deals_public_totals)
+
+/** Sale prices are private unless an admin made one public (deals.price_public). */
+const salePrice = (n: number | null) => (n ? usd(Number(n)) : "Private");
 
 const STEPS = [
   { title: "Submit your channel", time: "Under 2 minutes", desc: "Paste your YouTube link. We pull the stats automatically; you add an asking price." },
@@ -101,10 +104,10 @@ const DEAL_STEPS = ["Listed to verified buyers", "Buyer signed NDA", "Escrow fun
 /** Hero product view: the largest real sale, shown as its deal room. */
 function DealRoom({ deal, stats }: { deal: Deal | null; stats: Stats | null }) {
   const cells: [string, React.ReactNode, string][] = [
-    ["Sale price", deal ? usd(Number(deal.closed_price_usd)) : "—", "Paid out via escrow"],
+    ["Sale price", deal ? salePrice(deal.closed_price_usd) : "—", "Paid out via escrow"],
     ["Subscribers", deal ? fmt(deal.subscribers_snapshot) : "—", "At time of sale"],
     ["Channels sold", stats ? stats.sold.toLocaleString() : "—", "On ViralExchange"],
-    ["Volume brokered", stats ? usd(stats.vol) : "—", "All closed deals"],
+    ["Volume brokered", stats ? usdFloor(stats.vol) : "—", "All closed deals"],
   ];
   return (
     <Frame label="Deal room · Illustrative view of a real sale" className="text-left">
@@ -250,7 +253,7 @@ function ClosedDealsTable({ deals }: { deals: Deal[] | null }) {
               <td className={cn(cell, "hidden text-right md:table-cell")}>
                 <StatusPill>Closed via escrow</StatusPill>
               </td>
-              <td className={cn(cell, "text-right font-mono text-[13px] text-vx-ink tabular-nums")}>{usd(Number(d.closed_price_usd))}</td>
+              <td className={cn(cell, "text-right font-mono text-[13px] tabular-nums", d.closed_price_usd ? "text-vx-ink" : "text-vx-muted")}>{salePrice(d.closed_price_usd)}</td>
             </tr>
           ))}
         </tbody>
@@ -474,6 +477,7 @@ export type HomeData = {
   pipeline: (Deal & PipelineDeal)[] | null;
   listings: Listing[];
   listedCount: number;
+  totals: { sold: number; volumeFloorUsd: number } | null;
 };
 
 // Data is loaded on the server (app/page.tsx) so it's in the HTML search
@@ -483,13 +487,20 @@ export default function HomeClient({ data }: { data: HomeData }) {
   const deals: Deal[] = (data.pipeline ?? []).filter((d) => d.stage === "closed");
   const listings = data.listings;
   const stats: Stats = {
-    sold: deals.length,
-    vol: deals.reduce((s, d) => s + (Number(d.closed_price_usd) || 0), 0),
+    sold: data.totals?.sold ?? deals.length,
+    vol: data.totals?.volumeFloorUsd ?? 0,
     listed: data.listedCount,
   };
 
   const named = (deals || []).filter((d) => d.channel_name);
-  const topDeal = named.length ? named.reduce((a, b) => (Number(b.closed_price_usd) > Number(a.closed_price_usd) ? b : a)) : null;
+  // The largest sale: by price where one is public, otherwise by subscribers.
+  const size = (d: Deal) => [Number(d.closed_price_usd) || 0, Number(d.subscribers_snapshot) || 0];
+  const bigger = (a: Deal, b: Deal) => {
+    const [pa, sa] = size(a);
+    const [pb, sb] = size(b);
+    return pb > pa || (pb === pa && sb > sa) ? b : a;
+  };
+  const topDeal = named.length ? named.reduce(bigger) : null;
 
   return (
     <div className="vx-page min-h-screen bg-vx-canvas text-vx-ink antialiased">
@@ -580,10 +591,10 @@ export default function HomeClient({ data }: { data: HomeData }) {
           <FeatureRow
             flip
             title="Every deal tracked, in the open."
-            desc="Our pipeline is public. Anyone can see what's for sale, what's being negotiated, and what every closed channel actually sold for."
+            desc="Our pipeline is public. Anyone can see what's for sale, what's being negotiated, and every channel we've closed."
             points={[
               ["A live pipeline", "Deals move from inquiry to close in one place, updated from our tracker."],
-              ["Closed prices published", "Every sale shows its real price. No vague \"sold for six figures\"."],
+              ["Every sale on record", "Each closed channel is listed by name, niche and size. Sale prices are private by default."],
               ["Escrow on every transaction", "A neutral third party holds the money until the transfer is complete."],
             ]}
             visual={<PipelineView pipeline={pipeline} />}
@@ -669,7 +680,7 @@ export default function HomeClient({ data }: { data: HomeData }) {
               {stats && stats.sold > 0 && (
                 <>
                   {" "}
-                  {stats.sold} channels and {usd(stats.vol)} closed so far, every one through escrow.
+                  {stats.sold} channels and {usdFloor(stats.vol)} closed so far, every one through escrow.
                 </>
               )}
             </>

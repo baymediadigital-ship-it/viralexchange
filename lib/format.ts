@@ -12,6 +12,9 @@ export function usd(n: number | null | undefined): string {
   return "$" + Math.round(n).toLocaleString();
 }
 
+/** A deal total that was rounded down, e.g. "$370,000+". */
+export const usdFloor = (n: number | null | undefined) => (n ? `${usd(n)}+` : "—");
+
 export function initials(name: string): string {
   return (
     name.split(" ").slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "VX"

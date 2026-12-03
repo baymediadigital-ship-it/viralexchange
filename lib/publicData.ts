@@ -8,8 +8,8 @@ export type PublicDeal = {
   channel_name: string | null; // only present once a deal is closed (see deals_public_pipeline)
   niche: string | null;
   subscribers_snapshot: number | null;
-  asking_price_usd: number | null;
-  closed_price_usd: number | null;
+  asking_price_usd: number | null; // null unless the deal's price is public (deals.price_public)
+  closed_price_usd: number | null; // same
   close_date: string | null;
   stage: string;
 };
@@ -38,6 +38,18 @@ export async function getPipeline(): Promise<PublicDeal[] | null> {
     return null;
   }
   return (data || []) as PublicDeal[];
+}
+
+export type DealTotals = { sold: number; volumeFloorUsd: number };
+
+/** Closed-deal count and volume (rounded down to $10k). Individual prices are private (0012). */
+export async function getDealTotals(): Promise<DealTotals | null> {
+  const { data, error } = await createPublicClient().from("deals_public_totals").select("sold,volume_floor_usd").maybeSingle();
+  if (error || !data) {
+    if (error) console.error("getDealTotals failed:", error);
+    return null;
+  }
+  return { sold: Number(data.sold) || 0, volumeFloorUsd: Number(data.volume_floor_usd) || 0 };
 }
 
 /** Approved listings (no identifying details), newest first, plus the total count. */

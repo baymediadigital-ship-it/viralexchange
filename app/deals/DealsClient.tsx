@@ -9,7 +9,7 @@ import { GradientText } from "@/components/site/Decor";
 import { Cell, Empty, RowSkeleton, headRow, tableShell } from "@/components/site/DataTable";
 import { type PublicListing } from "@/components/site/ListingsBrowser";
 import { IconArrowRight, IconCheck, IconLock } from "@/components/Icon";
-import { fmt, nicheLabel, nicheShort, usd } from "@/lib/format";
+import { fmt, nicheLabel, nicheShort, usd, usdFloor } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export type Deal = {
@@ -34,17 +34,27 @@ const stageOf = (key: string) => STAGES.find((s) => s.key === key) ?? STAGES[0];
 
 const DEAL_COLS = "md:grid-cols-[2fr_1fr_1fr_1fr_1fr]";
 
-export default function DealsClient({ listings, deals, failed }: { listings: PublicListing[]; deals: Deal[]; failed: boolean }) {
+export default function DealsClient({
+  listings,
+  deals,
+  totals,
+  failed,
+}: {
+  listings: PublicListing[];
+  deals: Deal[];
+  totals: { sold: number; volumeFloorUsd: number } | null;
+  failed: boolean;
+}) {
   const stats = useMemo(() => {
     if (failed) return null;
     const closed = deals.filter((d) => d.stage === "closed");
     return {
       listed: listings.length,
       active: deals.length - closed.length,
-      closed: closed.length,
-      vol: closed.reduce((s, d) => s + (Number(d.closed_price_usd) || 0), 0),
+      closed: totals?.sold ?? closed.length,
+      vol: totals?.volumeFloorUsd ?? 0, // rounded down to $10k; single sale prices are private
     };
-  }, [failed, listings, deals]);
+  }, [failed, listings, deals, totals]);
 
   const byStage = useMemo(() => STAGES.map((s) => ({ ...s, count: (deals || []).filter((d) => d.stage === s.key).length })), [deals]);
   const totalDeals = deals?.length ?? 0;
@@ -75,7 +85,7 @@ export default function DealsClient({ listings, deals, failed }: { listings: Pub
               ["Available now", stats ? String(stats.listed) : "—"],
               ["Deals in progress", stats ? String(stats.active) : "—"],
               ["Closed deals", stats ? String(stats.closed) : "—"],
-              ["Volume closed", stats ? usd(stats.vol) : "—"],
+              ["Volume closed", stats ? usdFloor(stats.vol) : "—"],
             ].map(([label, value]) => (
               <div key={label} className="rounded-2xl bg-vx-surface px-5 py-4 text-left ring-1 ring-vx-line">
                 <dd className="text-[26px] font-normal tracking-[-0.02em] text-vx-ink tabular-nums">{value}</dd>
@@ -172,7 +182,7 @@ export default function DealsClient({ listings, deals, failed }: { listings: Pub
                         </div>
                       </div>
                       <Cell label="Subscribers">{fmt(d.subscribers_snapshot)}</Cell>
-                      <Cell label="Asking price">{usd(d.asking_price_usd)}</Cell>
+                      <Cell label="Asking price">{d.asking_price_usd ? usd(d.asking_price_usd) : <span className="font-normal text-vx-muted">Private</span>}</Cell>
                       <div>
                         <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium whitespace-nowrap", st.pill)}>
                           {closed && <IconCheck size={12} />}
@@ -180,7 +190,13 @@ export default function DealsClient({ listings, deals, failed }: { listings: Pub
                         </span>
                       </div>
                       <Cell label="Closed at" className={cn("col-span-3 md:col-span-1", !closed && "hidden md:block")}>
-                        {closed ? <span className="text-vx-green">{usd(Number(d.closed_price_usd))}</span> : <span className="font-normal text-vx-faint">—</span>}
+                        {!closed ? (
+                          <span className="font-normal text-vx-faint">—</span>
+                        ) : d.closed_price_usd ? (
+                          <span className="text-vx-green">{usd(Number(d.closed_price_usd))}</span>
+                        ) : (
+                          <span className="font-normal text-vx-muted">Private</span>
+                        )}
                       </Cell>
                     </li>
                   );

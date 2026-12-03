@@ -52,6 +52,7 @@ Targets: set after four weeks of baseline data (late December 2026), not before.
 
 Newest first. One line each: date, decision, why.
 
+- 2026-12-03: Sale and asking prices of individual deals are private by default (`deals.price_public`, admin opt-in per deal); the public sees closed-deal count and total volume rounded down to $10k (`deals_public_totals`). Why: owner's call to keep deal prices private. The "Closed prices published" claim on the homepage was removed.
 - 2026-12-03: Valuation report email plus two follow-ups (day 3, day 8; stop if they list or unsubscribe), and double opt-in new-listing email alerts on `/listings`, sent hourly by `netlify/functions/email-jobs.mts`. Why: the valuation page promised a copy we never sent, and with the Buyers Lounge paused buyers had no way to hear about new listings. Metrics: listings submitted per valuation lead should rise; inquiries per live listing should rise.
 - 2026-12-01: Verified monthly revenue on listings (admin-set after checking YouTube Studio, average of the last 3 months; seller-reported revenue stays private). Why: buyers price on income, and "just listed" posts on X need a revenue line. Metric: inquiries per live listing should rise.
 - 2026-12-01: Homepage sections "What moves your price" (checklist) and "The six questions every buyer asks", adapted from a competitor's seller page. Metric: valuations run per visitor should rise.

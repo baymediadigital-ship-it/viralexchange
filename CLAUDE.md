@@ -61,10 +61,12 @@ There are no automated tests yet. If a build fails with next/font "Can't resolve
   `acquisition_applications`, `analytics_events`, `listing_alerts`, `email_optouts`.
 - RLS is on everywhere. Admin access is `is_admin()`. `is_trusted_backend()` is true for the
   service role and direct dashboard sessions.
-- The public never reads `listings` or `deals` directly. It reads two views:
+- The public never reads `listings` or `deals` directly. It reads three views:
   `listings_public` (approved listings, no channel name, link or contact details; shows the
-  admin-verified revenue, never the seller-reported `monthly_revenue_usd`) and
-  `deals_public_pipeline` (channel name and sale price only once a deal is closed).
+  admin-verified revenue, never the seller-reported `monthly_revenue_usd`),
+  `deals_public_pipeline` (channel name only once a deal is closed; asking and sale price only
+  where an admin set `deals.price_public`, default false) and `deals_public_totals` (closed count,
+  volume rounded down to $10k so one closing can't reveal its price).
   Channel identities stay private until a buyer is verified and in a deal. Keep it that way.
 - Triggers enforce: users can't change their own role; sellers can't change listing
   status; after review a seller may change only the asking price; only admins can set

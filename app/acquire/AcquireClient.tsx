@@ -13,7 +13,7 @@ import { BUYERS_LOUNGE_OPEN, TELEGRAM_URL } from "@/components/site/links";
 import { IconArrowRight, IconCheck, IconLock, IconSearch, IconTrendingUp } from "@/components/Icon";
 import { createClient } from "@/lib/supabase/client";
 import { submitAcquisitionApplication } from "@/lib/actions/acquisitionApplications";
-import { usd } from "@/lib/format";
+import { usd, usdFloor } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
@@ -67,12 +67,12 @@ export default function AcquireClient() {
 
   useEffect(() => {
     createClient()
-      .from("deals_public_pipeline")
-      .select("closed_price_usd")
-      .eq("stage", "closed")
+      .from("deals_public_totals")
+      .select("sold,volume_floor_usd")
+      .maybeSingle()
       .then(({ data, error }) => {
         if (error || !data) return;
-        setStats({ sold: data.length, vol: data.reduce((s, d) => s + (Number(d.closed_price_usd) || 0), 0) });
+        setStats({ sold: Number(data.sold) || 0, vol: Number(data.volume_floor_usd) || 0 });
       });
   }, []);
 
@@ -165,7 +165,7 @@ export default function AcquireClient() {
           <dl className="vx-reveal mx-auto grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-xl bg-vx-line ring-1 ring-vx-line md:grid-cols-4">
             {[
               [stats ? String(stats.sold) : "—", "Channels sold"],
-              [stats ? usd(stats.vol) : "—", "Volume closed"],
+              [stats ? usdFloor(stats.vol) : "—", "Volume closed"],
               ["24h", "Avg verification"],
               ["100%", "Escrow protected"],
             ].map(([v, l]) => (
